@@ -2,17 +2,21 @@
 
 import { useRef, useState } from "react";
 
-export default function ResumeUpload() {
+interface ResumeUploadProps {
+  selectedFile: File | null;
+  onFileSelect: (file: File | null) => void;
+}
+
+export default function ResumeUpload({
+  selectedFile,
+  onFileSelect,
+}: ResumeUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
 
-  const handleFileChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-
+  const validateAndSelectFile = (file: File | undefined) => {
     if (!file) {
       return;
     }
@@ -20,7 +24,7 @@ export default function ResumeUpload() {
     setError("");
 
     if (file.type !== "application/pdf") {
-      setSelectedFile(null);
+      onFileSelect(null);
       setError("Please select a PDF file.");
       return;
     }
@@ -28,12 +32,34 @@ export default function ResumeUpload() {
     const maxSize = 5 * 1024 * 1024;
 
     if (file.size > maxSize) {
-      setSelectedFile(null);
+      onFileSelect(null);
       setError("File size must be less than 5 MB.");
       return;
     }
 
-    setSelectedFile(file);
+    onFileSelect(file);
+  };
+
+  const handleFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    validateAndSelectFile(event.target.files?.[0]);
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    validateAndSelectFile(event.dataTransfer.files?.[0]);
   };
 
   const openFilePicker = () => {
@@ -50,7 +76,16 @@ export default function ResumeUpload() {
         className="hidden"
       />
 
-      <div className="mt-6 flex min-h-56 items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50">
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`mt-6 flex min-h-56 items-center justify-center rounded-xl border-2 border-dashed transition ${
+          isDragging
+            ? "border-gray-900 bg-gray-100"
+            : "border-gray-300 bg-gray-50"
+        }`}
+      >
         <div className="text-center">
           {!selectedFile ? (
             <>

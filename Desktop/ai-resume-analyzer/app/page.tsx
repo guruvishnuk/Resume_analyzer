@@ -1,5 +1,5 @@
 import Navbar from "@/components/Navbar";
-import ResumeUpload from "@/components/ResumeUpload";
+import ResumeAnalyzer from "@/components/ResumeAnalyzer";
 
 export default function Home() {
   return (
@@ -18,45 +18,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2">
-          {/* Resume Upload */}
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Upload Resume
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Upload your resume in PDF format.
-            </p>
-
-            <ResumeUpload />
-          </div>
-
-          {/* Job Description */}
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Job Description
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Paste the job description you want to compare against.
-            </p>
-
-            <textarea
-              placeholder="Paste the job description here..."
-              className="mt-6 min-h-56 w-full resize-none rounded-xl border border-gray-300 p-4 text-sm outline-none transition focus:border-gray-500 focus:ring-2 focus:ring-gray-200"
-            />
-          </div>
-        </div>
-
-        <div className="mt-10 flex justify-center">
-          <button
-            type="button"
-            className="rounded-xl bg-black px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-gray-800"
-          >
-            Analyze Resume
-          </button>
-        </div>
+        <ResumeAnalyzer />
       </section>
     </main>
   );
