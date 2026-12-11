@@ -1,3 +1,4 @@
+import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { extractText } from "unpdf";
 
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     const pdfBytes = new Uint8Array(await resume.arrayBuffer());
-    const { text, totalPages } = await extractText(pdfBytes, {
+    const { text } = await extractText(pdfBytes, {
       mergePages: true,
     });
     const resumeText = text.trim();
@@ -44,21 +45,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Placeholder analysis response until AI provider is integrated
-    return NextResponse.json({
-      matchScore: 78,
-      strengths: [
-        `Resume "${resume.name}" parsed (${totalPages} page(s), ${resumeText.length} characters extracted).`,
-        "Clear structure and relevant technical background.",
-      ],
-      missingSkills: [
-        "Connect an AI provider (e.g., Gemini or OpenAI) to identify exact keyword gaps.",
-      ],
-      suggestions: [
-        "Tailor your summary section to mirror key requirements from the job description.",
-        "Quantify impact with metrics where possible.",
-      ],
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY is not configured." },
+        { status: 500 }
+      );
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+    const prompt = `You are an expert ATS and technical recruiter. Analyze the candidate's resume against the job description and return ONLY valid JSON with this exact shape:
+{
+  "matchScore": <number 0-100>,
+  "strengths": [<string>, ...],
+  "missingSkills": [<string>, ...],
+  "suggestions": [<string>, ...]
+}
+
+Job Description:
+${jobDescription}
+
+Resume Content:
+${resumeText}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+      },
     });
+
+    const rawText = response.text ?? "";
+    const analysis = JSON.parse(rawText);
+
+    return NextResponse.json(analysis);
   } catch {
     return NextResponse.json(
       { error: "Failed to process analysis request." },
