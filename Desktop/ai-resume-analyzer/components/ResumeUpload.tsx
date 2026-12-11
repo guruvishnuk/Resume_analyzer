@@ -49,22 +49,22 @@ export default function ResumeUpload({
     event.target.value = "";
   };
 
-  const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDragEnter = (event: React.DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(true);
   };
 
-  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(true);
   };
 
-  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = (event: React.DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(false);
   };
 
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (event: React.DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(false);
     validateAndSelectFile(event.dataTransfer.files?.[0]);
@@ -80,8 +80,7 @@ export default function ResumeUpload({
   };
 
   return (
-    <div
-      onClick={() => fileInputRef.current?.click()}
+    <label
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -97,7 +96,7 @@ export default function ResumeUpload({
         type="file"
         accept=".pdf,application/pdf"
         onChange={handleFileChange}
-        className="hidden"
+        className="sr-only"
       />
 
       {selectedFile ? (
@@ -167,6 +166,6 @@ export default function ResumeUpload({
       {error && (
         <p className="mt-3 text-xs font-medium text-[#C84331]">{error}</p>
       )}
-    </div>
+    </label>
   );
 }
