@@ -73,7 +73,7 @@ Resume Content:
 ${resumeText}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -84,9 +84,15 @@ ${resumeText}`;
     const analysis = JSON.parse(rawText);
 
     return NextResponse.json(analysis);
-  } catch {
+  } catch (err) {
+    console.error("Analyze API error:", err);
     return NextResponse.json(
-      { error: "Failed to process analysis request." },
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to process analysis request.",
+      },
       { status: 500 }
     );
   }
