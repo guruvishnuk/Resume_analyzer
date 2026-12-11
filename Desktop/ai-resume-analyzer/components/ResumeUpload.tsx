@@ -45,8 +45,10 @@ export default function ResumeUpload({
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    validateAndSelectFile(event.target.files?.[0]);
-    event.target.value = "";
+    const file = event.target.files?.[0];
+    if (file) {
+      validateAndSelectFile(file);
+    }
   };
 
   const handleDragEnter = (event: React.DragEvent<HTMLLabelElement>) => {
