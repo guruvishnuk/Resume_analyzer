@@ -46,6 +46,12 @@ export default function ResumeUpload({
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     validateAndSelectFile(event.target.files?.[0]);
+    event.target.value = "";
+  };
+
+  const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(true);
   };
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
@@ -76,6 +82,7 @@ export default function ResumeUpload({
   return (
     <div
       onClick={() => fileInputRef.current?.click()}
+      onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -88,7 +95,7 @@ export default function ResumeUpload({
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/pdf"
+        accept=".pdf,application/pdf"
         onChange={handleFileChange}
         className="hidden"
       />
