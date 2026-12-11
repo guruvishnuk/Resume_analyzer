@@ -15,7 +15,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (resume.type !== "application/pdf") {
+    const isPdf =
+      resume.type === "application/pdf" ||
+      resume.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPdf) {
       return NextResponse.json(
         { error: "Only PDF files are supported." },
         { status: 400 }

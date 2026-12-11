@@ -23,7 +23,11 @@ export default function ResumeUpload({
 
     setError("");
 
-    if (file.type !== "application/pdf") {
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPdf) {
       onFileSelect(null);
       setError("Please select a PDF file.");
       return;
