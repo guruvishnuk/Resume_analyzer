@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { extractText } from "unpdf";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,15 +28,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Placeholder analysis response until AI/PDF parsing is integrated
+    const pdfBytes = new Uint8Array(await resume.arrayBuffer());
+    const { text, totalPages } = await extractText(pdfBytes, {
+      mergePages: true,
+    });
+    const resumeText = text.trim();
+
+    if (!resumeText) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not extract text from the PDF. Please upload a text-based PDF.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Placeholder analysis response until AI provider is integrated
     return NextResponse.json({
       matchScore: 78,
       strengths: [
-        `Resume "${resume.name}" successfully received (${(resume.size / 1024).toFixed(1)} KB).`,
+        `Resume "${resume.name}" parsed (${totalPages} page(s), ${resumeText.length} characters extracted).`,
         "Clear structure and relevant technical background.",
       ],
       missingSkills: [
-        "Connect an AI provider (e.g., Gemini or OpenAI) and PDF text extractor to identify exact keyword gaps.",
+        "Connect an AI provider (e.g., Gemini or OpenAI) to identify exact keyword gaps.",
       ],
       suggestions: [
         "Tailor your summary section to mirror key requirements from the job description.",
