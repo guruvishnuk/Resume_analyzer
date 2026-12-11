@@ -60,111 +60,136 @@ export default function ResumeAnalyzer() {
   };
 
   return (
-    <>
-      <div className="mt-12 grid gap-8 md:grid-cols-2">
-        {/* Resume Upload */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Upload Resume
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Upload your resume in PDF format.
-          </p>
-
+    <div className="mt-12 space-y-8">
+      <div className="grid gap-6 rounded-3xl border border-[#E5E0D8] bg-white p-6 shadow-[0_12px_36px_-18px_rgba(28,27,24,0.12)] sm:p-8 lg:grid-cols-2">
+        <div className="flex flex-col justify-between space-y-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#1C1B18]">
+              1. Upload Resume
+            </h2>
+            <p className="mt-1 text-sm text-[#5C5A52]">
+              We extract your resume text securely to evaluate role alignment.
+            </p>
+          </div>
           <ResumeUpload
             selectedFile={resumeFile}
             onFileSelect={setResumeFile}
           />
         </div>
 
-        {/* Job Description */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Job Description
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Paste the job description you want to compare against.
-          </p>
-
+        <div className="flex flex-col space-y-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#1C1B18]">
+              2. Target Job Description
+            </h2>
+            <p className="mt-1 text-sm text-[#5C5A52]">
+              Paste the role requirements, skills, and responsibilities.
+            </p>
+          </div>
           <textarea
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the job description here..."
-            className="mt-6 min-h-56 w-full resize-none rounded-xl border border-gray-300 p-4 text-sm outline-none transition focus:border-gray-500 focus:ring-2 focus:ring-gray-200"
+            rows={7}
+            className="w-full flex-1 resize-none rounded-2xl border border-[#D5CEC2] bg-[#FAF8F4] p-4 text-sm text-[#1C1B18] placeholder-[#8A867B] transition-all duration-200 focus:border-[#0F4C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/15"
           />
         </div>
       </div>
 
       {error && (
-        <p className="mt-6 text-center text-sm font-medium text-red-600">
+        <div className="animate-scale-in rounded-2xl border border-[#E05A47]/30 bg-[#E05A47]/10 px-4 py-3 text-sm font-medium text-[#B83B2A]">
           {error}
-        </p>
+        </div>
       )}
 
-      <div className="mt-10 flex justify-center">
+      <div className="flex justify-center">
         <button
           type="button"
           onClick={handleAnalyze}
           disabled={isAnalyzing}
-          className="rounded-xl bg-black px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2.5 rounded-full bg-[#0F4C3A] px-8 py-3.5 text-sm font-semibold text-[#F8F6F1] shadow-[0_8px_20px_-6px_rgba(15,76,58,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0B3B2D] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
-          {isAnalyzing ? "Analyzing..." : "Analyze Resume"}
+          {isAnalyzing ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#F8F6F1]/30 border-t-[#F8F6F1]" />
+              Analyzing Resume...
+            </>
+          ) : (
+            "Analyze Resume"
+          )}
         </button>
       </div>
 
       {result && (
-        <div className="mt-12 rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-100 pb-6">
+        <div className="animate-fade-up space-y-6 rounded-3xl border border-[#E5E0D8] bg-white p-6 shadow-[0_12px_36px_-18px_rgba(28,27,24,0.12)] sm:p-8">
+          <div className="flex flex-col gap-4 border-b border-[#E5E0D8] pb-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                Analysis Results
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Comparison against the provided job description
-              </p>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4C3A]">
+                Analysis Complete
+              </span>
+              <h3 className="mt-1 text-2xl font-bold text-[#1C1B18]">
+                Role Match Score
+              </h3>
             </div>
-            <div className="text-right">
-              <span className="text-3xl font-bold text-gray-900">
+
+            <div className="flex items-center gap-4">
+              <div className="w-40 overflow-hidden rounded-full bg-[#EFECE5] p-1">
+                <div
+                  className="h-2.5 rounded-full bg-[#0F4C3A] transition-all duration-700 ease-out"
+                  style={{ width: `${Math.min(100, Math.max(0, result.matchScore))}%` }}
+                />
+              </div>
+              <span className="text-3xl font-bold text-[#0F4C3A]">
                 {result.matchScore}%
               </span>
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
-                Match Score
-              </p>
             </div>
           </div>
 
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            <div>
-              <h3 className="font-semibold text-green-700">Strengths</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600">
-                {result.strengths.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-[#0F4C3A]/15 bg-[#0F4C3A]/5 p-5 transition-transform duration-300 hover:-translate-y-0.5">
+              <h4 className="text-sm font-semibold text-[#0F4C3A]">
+                Key Strengths
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm text-[#1C1B18]">
+                {result.strengths.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F4C3A]" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
 
-            <div>
-              <h3 className="font-semibold text-amber-700">Missing Skills</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600">
-                {result.missingSkills.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+            <div className="rounded-2xl border border-[#E05A47]/20 bg-[#E05A47]/6 p-5 transition-transform duration-300 hover:-translate-y-0.5">
+              <h4 className="text-sm font-semibold text-[#C84331]">
+                Missing Skills
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm text-[#1C1B18]">
+                {result.missingSkills.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E05A47]" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
 
-            <div>
-              <h3 className="font-semibold text-blue-700">Suggestions</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600">
-                {result.suggestions.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+            <div className="rounded-2xl border border-[#D9822B]/25 bg-[#D9822B]/8 p-5 transition-transform duration-300 hover:-translate-y-0.5">
+              <h4 className="text-sm font-semibold text-[#A85F18]">
+                Suggestions
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm text-[#1C1B18]">
+                {result.suggestions.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9822B]" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
