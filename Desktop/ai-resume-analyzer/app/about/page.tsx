@@ -1,7 +1,8 @@
-export default function(){
-    return(
-        <div>
-            <h1>This is about page </h1>
-        </div>
-    )
+export default function AboutPage() {
+  return (
+    <main>
+      <h1>About AI Resume Analyzer</h1>
+      <p>This application analyzes resumes using AI.</p>
+    </main>
+  );
 }
