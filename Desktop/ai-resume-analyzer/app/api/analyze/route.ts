@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { extractText } from "unpdf";
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,6 +29,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const pdfBytes = new Uint8Array(await resume.arrayBuffer());
+    const { text } = await extractText(pdfBytes, {
+      mergePages: true,
+    });
+    const resumeText = text.trim();
+
+    if (!resumeText) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not extract text from the PDF. Please upload a text-based PDF.",
+        },
+        { status: 400 }
+      );
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -48,7 +65,8 @@ export async function POST(request: NextRequest) {
 Job Description:
 ${jobDescription}
 
-Resume File: ${resume.name} (${(resume.size / 1024).toFixed(1)} KB)`;
+Resume Content:
+${resumeText}`;
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
